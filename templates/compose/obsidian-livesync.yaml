@@ -44,12 +44,8 @@ services:
       - couchdb-data:/opt/couchdb/data
     healthcheck:
       test:
-        - CMD
-        - curl
-        - -f
-        - -u
-        - ${COUCHDB_USER}:${COUCHDB_PASSWORD}
-        - http://localhost:5984/_up
+        - CMD-SHELL
+        - curl -f -u "$${COUCHDB_USER}:$${COUCHDB_PASSWORD}" http://localhost:5984/_up
       interval: 30s
       timeout: 10s
       start_period: 40s
