@@ -1,0 +1,59 @@
+# documentation: https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/setup_own_server.md
+# slogan: Self-hosted sync backend for Obsidian LiveSync plugin using CouchDB
+# category: storage
+# tags: obsidian,couchdb,sync,notes,markdown
+# logo: svgs/obsidian-livesync.svg
+# port: 5984
+
+services:
+  couchdb:
+    image: couchdb:3.4.2
+    environment:
+      # Tells Coolify to proxy this service on port 5984 at the assigned domain
+      - SERVICE_FQDN_COUCHDB_5984
+      # Coolify auto-generates and persists these — find them under Environment Variables
+      - COUCHDB_USER=${SERVICE_USER_COUCHDB}
+      - COUCHDB_PASSWORD=${SERVICE_PASSWORD_64_COUCHDB}
+    volumes:
+      - type: bind
+        source: ./local.ini
+        target: /opt/couchdb/etc/local.ini
+        content: |
+          [couchdb]
+          single_node=true
+          max_document_size = 50000000
+
+          [chttpd]
+          require_valid_user = true
+          max_http_request_size = 4294967296
+
+          [chttpd_auth]
+          require_valid_user = true
+          authentication_redirect = /_utils/session.html
+
+          [httpd]
+          WWW-Authenticate = Basic realm="couchdb"
+          enable_cors = true
+
+          [cors]
+          origins = app://obsidian.md,capacitor://localhost,http://localhost
+          credentials = true
+          headers = accept, authorization, content-type, origin, referer
+          methods = GET, PUT, POST, HEAD, DELETE
+          max_age = 3600
+      - couchdb-data:/opt/couchdb/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - -u
+        - ${COUCHDB_USER}:${COUCHDB_PASSWORD}
+        - http://localhost:5984/_up
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+
+volumes:
+  couchdb-data:
