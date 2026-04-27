@@ -14,8 +14,10 @@ services:
       # Coolify auto-generates and persists these — find them under Environment Variables
       - COUCHDB_USER=${SERVICE_USER_COUCHDB}
       - COUCHDB_PASSWORD=${SERVICE_PASSWORD_64_COUCHDB}
-      # Slightly above max_document_size (50MB) to allow multipart overhead.
-      # Raise this only if you attach very large files to your notes.
+      # Max size of a single document (bytes). Default: 50MB.
+      - MAX_DOCUMENT_SIZE=${MAX_DOCUMENT_SIZE:-52428800}
+      # Max HTTP request size (bytes). Should be slightly above MAX_DOCUMENT_SIZE to allow multipart overhead.
+      # Raise only if you attach very large files to your notes. Default: 64MB.
       - MAX_HTTP_REQUEST_SIZE=${MAX_HTTP_REQUEST_SIZE:-67108864}
     volumes:
       - type: bind
@@ -24,11 +26,11 @@ services:
         content: |
           [couchdb]
           single_node=true
-          max_document_size = 50000000
+          max_document_size = ${MAX_DOCUMENT_SIZE}
 
           [chttpd]
           require_valid_user = true
-          max_http_request_size = ${MAX_HTTP_REQUEST_SIZE:-67108864}
+          max_http_request_size = ${MAX_HTTP_REQUEST_SIZE}
 
           [chttpd_auth]
           require_valid_user = true
