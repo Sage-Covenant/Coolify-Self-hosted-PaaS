@@ -58,6 +58,8 @@ class General extends Component
 
     public ?Carbon $certificateValidUntil = null;
 
+    public bool $isPasswordHiddenForMember = false;
+
     public function getListeners()
     {
         $userId = Auth::id();
@@ -153,6 +155,13 @@ class General extends Component
             }
         } catch (Exception $e) {
             return handleError($e, $this);
+        }
+
+        $this->isPasswordHiddenForMember = auth()->user()?->isMember() ?? false;
+        if ($this->isPasswordHiddenForMember) {
+            $this->mongoInitdbRootPassword = '';
+            $this->db_url = null;
+            $this->db_url_public = null;
         }
     }
 

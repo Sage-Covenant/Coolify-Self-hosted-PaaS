@@ -1,7 +1,6 @@
 <?php
 
 use App\Jobs\PushServerUpdateJob;
-use App\Models\Server;
 use App\Models\StandalonePostgresql;
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;

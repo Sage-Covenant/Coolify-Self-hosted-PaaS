@@ -103,7 +103,7 @@
                     <div class="flex flex-wrap gap-2">
                         @if (!str($application->status)->startsWith('exited'))
                             @if (!$application->destination->server->isSwarm())
-                                <x-forms.button title="With rolling update if possible" wire:click='deploy'>
+                                <x-forms.button canGate="deploy" :canResource="$application" title="With rolling update if possible" wire:click='deploy'>
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 dark:text-orange-400"
                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
                                         stroke-linecap="round" stroke-linejoin="round">
@@ -118,7 +118,7 @@
                             @endif
                             @if ($application->build_pack !== 'dockercompose')
                                 @if ($application->destination->server->isSwarm())
-                                    <x-forms.button title="Redeploy Swarm Service (rolling update)" wire:click='deploy'>
+                                    <x-forms.button canGate="deploy" :canResource="$application" title="Redeploy Swarm Service (rolling update)" wire:click='deploy'>
                                         <svg class="w-5 h-5 dark:text-warning" viewBox="0 0 24 24"
                                             xmlns="http://www.w3.org/2000/svg">
                                             <g fill="none" stroke="currentColor" stroke-linecap="round"
@@ -131,7 +131,7 @@
                                         Update Service
                                     </x-forms.button>
                                 @else
-                                    <x-forms.button title="Restart without rebuilding" wire:click='restart'>
+                                    <x-forms.button canGate="deploy" :canResource="$application" title="Restart without rebuilding" wire:click='restart'>
                                         <svg class="w-5 h-5 dark:text-warning" viewBox="0 0 24 24"
                                             xmlns="http://www.w3.org/2000/svg">
                                             <g fill="none" stroke="currentColor" stroke-linecap="round"
@@ -145,7 +145,7 @@
                                     </x-forms.button>
                                 @endif
                             @endif
-                            <x-modal-confirmation title="Confirm Application Stopping?" buttonTitle="Stop"
+                            <x-modal-confirmation :disabled="!auth()->user()->can('deploy', $application)" :authDisabled="!auth()->user()->can('deploy', $application)" title="Confirm Application Stopping?" buttonTitle="Stop"
                                 submitAction="stop" :checkboxes="$checkboxes" :actions="[
                                     'This application will be stopped.',
                                     'All non-persistent data of this application will be deleted.',
@@ -167,7 +167,7 @@
                                 </x-slot:button-title>
                             </x-modal-confirmation>
                         @else
-                            <x-forms.button wire:click='deploy'>
+                            <x-forms.button canGate="deploy" :canResource="$application" wire:click='deploy'>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 dark:text-warning"
                                     viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none"
                                     stroke-linecap="round" stroke-linejoin="round">
